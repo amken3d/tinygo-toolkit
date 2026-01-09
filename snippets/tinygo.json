@@ -1,0 +1,216 @@
+{
+  "TinyGo Main": {
+    "prefix": "tgmain",
+    "body": [
+      "package main",
+      "",
+      "import (",
+      "\t\"machine\"",
+      "\t\"time\"",
+      ")",
+      "",
+      "func main() {",
+      "\tled := machine.LED",
+      "\tled.Configure(machine.PinConfig{Mode: machine.PinOutput})",
+      "",
+      "\tfor {",
+      "\t\tled.High()",
+      "\t\ttime.Sleep(time.Millisecond * 500)",
+      "\t\tled.Low()",
+      "\t\ttime.Sleep(time.Millisecond * 500)",
+      "\t}",
+      "}"
+    ],
+    "description": "TinyGo main function with LED blink"
+  },
+  "TinyGo Pin Configure": {
+    "prefix": "tgpin",
+    "body": [
+      "${1:pin} := machine.${2:D13}",
+      "${1:pin}.Configure(machine.PinConfig{Mode: machine.${3|PinOutput,PinInput,PinInputPullup,PinInputPulldown|}})"
+    ],
+    "description": "Configure a GPIO pin"
+  },
+  "TinyGo I2C Configure": {
+    "prefix": "tgi2c",
+    "body": [
+      "i2c := machine.${1|I2C0,I2C1|}",
+      "i2c.Configure(machine.I2CConfig{",
+      "\tFrequency: ${2:400000},",
+      "\tSDA:       machine.${3:SDA_PIN},",
+      "\tSCL:       machine.${4:SCL_PIN},",
+      "})"
+    ],
+    "description": "Configure I2C bus"
+  },
+  "TinyGo SPI Configure": {
+    "prefix": "tgspi",
+    "body": [
+      "spi := machine.${1|SPI0,SPI1|}",
+      "spi.Configure(machine.SPIConfig{",
+      "\tFrequency: ${2:4000000},",
+      "\tSCK:       machine.${3:SPI_SCK_PIN},",
+      "\tSDO:       machine.${4:SPI_SDO_PIN},",
+      "\tSDI:       machine.${5:SPI_SDI_PIN},",
+      "})"
+    ],
+    "description": "Configure SPI bus"
+  },
+  "TinyGo UART Configure": {
+    "prefix": "tguart",
+    "body": [
+      "uart := machine.${1|UART0,UART1,Serial|}",
+      "uart.Configure(machine.UARTConfig{",
+      "\tBaudRate: ${2:115200},",
+      "\tTX:       machine.${3:UART_TX_PIN},",
+      "\tRX:       machine.${4:UART_RX_PIN},",
+      "})"
+    ],
+    "description": "Configure UART"
+  },
+  "TinyGo ADC Read": {
+    "prefix": "tgadc",
+    "body": [
+      "adc := machine.ADC{Pin: machine.${1:A0}}",
+      "adc.Configure(machine.ADCConfig{})",
+      "value := adc.Get()"
+    ],
+    "description": "Read ADC value"
+  },
+  "TinyGo PWM": {
+    "prefix": "tgpwm",
+    "body": [
+      "pwm := machine.${1|PWM0,PWM1,PWM2|}",
+      "pwm.Configure(machine.PWMConfig{",
+      "\tPeriod: ${2:16384e3}, // 16.384ms",
+      "})",
+      "ch, _ := pwm.Channel(machine.${3:D9})",
+      "pwm.Set(ch, pwm.Top()/${4:2})"
+    ],
+    "description": "Configure PWM"
+  },
+  "TinyGo Timer": {
+    "prefix": "tgtimer",
+    "body": [
+      "timer := time.NewTicker(${1:time.Millisecond * 100})",
+      "for range timer.C {",
+      "\t${2:// Do something}",
+      "}"
+    ],
+    "description": "Create a timer ticker"
+  },
+  "TinyGo Interrupt": {
+    "prefix": "tgint",
+    "body": [
+      "${1:button} := machine.${2:BUTTON}",
+      "${1:button}.Configure(machine.PinConfig{Mode: machine.PinInputPullup})",
+      "${1:button}.SetInterrupt(machine.${3|PinFalling,PinRising,PinToggle|}, func(p machine.Pin) {",
+      "\t${4:// Handle interrupt}",
+      "})"
+    ],
+    "description": "Set up pin interrupt"
+  },
+  "TinyGo WS2812": {
+    "prefix": "tgneo",
+    "body": [
+      "import \"tinygo.org/x/drivers/ws2812\"",
+      "",
+      "neo := machine.${1:NEOPIXELS}",
+      "neo.Configure(machine.PinConfig{Mode: machine.PinOutput})",
+      "",
+      "ws := ws2812.New(neo)",
+      "leds := make([]color.RGBA, ${2:10})",
+      "",
+      "for i := range leds {",
+      "\tleds[i] = color.RGBA{R: ${3:255}, G: ${4:0}, B: ${5:0}}",
+      "}",
+      "ws.WriteColors(leds)"
+    ],
+    "description": "WS2812 NeoPixel setup"
+  },
+  "TinyGo SSD1306 Display": {
+    "prefix": "tgssd1306",
+    "body": [
+      "import (",
+      "\t\"tinygo.org/x/drivers/ssd1306\"",
+      ")",
+      "",
+      "i2c := machine.I2C0",
+      "i2c.Configure(machine.I2CConfig{",
+      "\tFrequency: 400000,",
+      "})",
+      "",
+      "display := ssd1306.NewI2C(i2c)",
+      "display.Configure(ssd1306.Config{",
+      "\tWidth:    128,",
+      "\tHeight:   64,",
+      "\tAddress:  0x3C,",
+      "})",
+      "",
+      "display.ClearDisplay()",
+      "${1:// Draw something}",
+      "display.Display()"
+    ],
+    "description": "SSD1306 OLED display setup"
+  },
+  "TinyGo BME280 Sensor": {
+    "prefix": "tgbme280",
+    "body": [
+      "import (",
+      "\t\"tinygo.org/x/drivers/bme280\"",
+      ")",
+      "",
+      "i2c := machine.I2C0",
+      "i2c.Configure(machine.I2CConfig{",
+      "\tFrequency: 400000,",
+      "})",
+      "",
+      "sensor := bme280.New(i2c)",
+      "sensor.Configure()",
+      "",
+      "temp, _ := sensor.ReadTemperature()",
+      "pressure, _ := sensor.ReadPressure()",
+      "humidity, _ := sensor.ReadHumidity()",
+      "",
+      "println(\"Temperature:\", temp/1000, \"C\")",
+      "println(\"Pressure:\", pressure/100000, \"hPa\")",
+      "println(\"Humidity:\", humidity/100, \"%\")"
+    ],
+    "description": "BME280 temperature/humidity/pressure sensor setup"
+  },
+  "TinyGo Goroutine": {
+    "prefix": "tggo",
+    "body": [
+      "go func() {",
+      "\tfor {",
+      "\t\t${1:// Do something}",
+      "\t\ttime.Sleep(${2:time.Millisecond * 100})",
+      "\t}",
+      "}()"
+    ],
+    "description": "TinyGo goroutine loop"
+  },
+  "TinyGo Channel": {
+    "prefix": "tgchan",
+    "body": [
+      "ch := make(chan ${1:int}, ${2:1})",
+      "",
+      "go func() {",
+      "\tfor v := range ch {",
+      "\t\t${3:// Process v}",
+      "\t}",
+      "}()"
+    ],
+    "description": "Channel with goroutine consumer"
+  },
+  "TinyGo Machine Import": {
+    "prefix": "tgimport",
+    "body": [
+      "import (",
+      "\t\"machine\"",
+      "\t\"time\"",
+      ")"
+    ],
+    "description": "Common TinyGo imports"
+  }
+}

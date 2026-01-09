@@ -1,0 +1,616 @@
+{
+  "name": "tinygo-toolkit",
+  "displayName": "TinyGo Toolkit",
+  "description": "A comprehensive TinyGo development environment for VS Code with SDK management, target selection, board browser, driver explorer, build tools, and serial monitor",
+  "version": "0.1.0",
+  "publisher": "Amken",
+  "license": "MIT",
+  "icon": "resources/icons/tinygo-v2-128.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amken3d/tinygo-toolkit"
+  },
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Other"
+  ],
+  "keywords": [
+    "tinygo",
+    "go",
+    "golang",
+    "embedded",
+    "microcontroller",
+    "arduino",
+    "wasm",
+    "webassembly",
+    "iot"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.go",
+    "onLanguage:go"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "TinyGo Toolkit",
+      "properties": {
+        "tinygo.sdk.paths": {
+          "type": "array",
+          "default": [],
+          "description": "List of paths to TinyGo SDK installations",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tinygo.sdk.current": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the currently active TinyGo SDK"
+        },
+        "tinygo.target": {
+          "type": "string",
+          "default": "",
+          "description": "Current TinyGo target (e.g., arduino-nano, pico, esp32)"
+        },
+        "tinygo.port": {
+          "type": "string",
+          "default": "",
+          "description": "Serial port for flashing and monitoring"
+        },
+        "tinygo.serialBaudRate": {
+          "type": "number",
+          "default": 115200,
+          "description": "Baud rate for serial monitor"
+        },
+        "tinygo.build.scheduler": {
+          "type": "string",
+          "enum": ["none", "tasks", "asyncify"],
+          "default": "tasks",
+          "description": "Scheduler to use for goroutines"
+        },
+        "tinygo.build.gc": {
+          "type": "string",
+          "enum": ["none", "leaking", "conservative"],
+          "default": "conservative",
+          "description": "Garbage collector to use"
+        },
+        "tinygo.build.opt": {
+          "type": "string",
+          "enum": ["0", "1", "2", "s", "z"],
+          "default": "z",
+          "description": "Optimization level"
+        },
+        "tinygo.build.extraFlags": {
+          "type": "array",
+          "default": [],
+          "description": "Extra flags to pass to tinygo build",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tinygo.autoDetectSDK": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect TinyGo installations"
+        },
+        "tinygo.configureGoExtension": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically configure the Go extension for TinyGo"
+        },
+        "tinygo.drivers.cachePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to cache driver information"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "tinygo.selectTarget",
+        "title": "Select Target",
+        "category": "TinyGo",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "tinygo.selectSDK",
+        "title": "Select SDK Version",
+        "category": "TinyGo",
+        "icon": "$(versions)"
+      },
+      {
+        "command": "tinygo.addSDKPath",
+        "title": "Add SDK Path",
+        "category": "TinyGo",
+        "icon": "$(add)"
+      },
+      {
+        "command": "tinygo.refreshSDKs",
+        "title": "Refresh SDK List",
+        "category": "TinyGo",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tinygo.build",
+        "title": "Build",
+        "category": "TinyGo",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "tinygo.flash",
+        "title": "Flash",
+        "category": "TinyGo",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "tinygo.clean",
+        "title": "Clean Build",
+        "category": "TinyGo",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "tinygo.selectPort",
+        "title": "Select Serial Port",
+        "category": "TinyGo",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "tinygo.serialMonitor.start",
+        "title": "Start Serial Monitor",
+        "category": "TinyGo",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "tinygo.serialMonitor.stop",
+        "title": "Stop Serial Monitor",
+        "category": "TinyGo",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tinygo.showBoardInfo",
+        "title": "Show Board Information",
+        "category": "TinyGo",
+        "icon": "$(info)"
+      },
+      {
+        "command": "tinygo.openBoardDocs",
+        "title": "Open Board Documentation",
+        "category": "TinyGo",
+        "icon": "$(book)"
+      },
+      {
+        "command": "tinygo.boards.refresh",
+        "title": "Refresh Boards",
+        "category": "TinyGo",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tinygo.boards.filter",
+        "title": "Filter Boards",
+        "category": "TinyGo",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "tinygo.drivers.refresh",
+        "title": "Refresh Drivers",
+        "category": "TinyGo",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tinygo.drivers.install",
+        "title": "Install Driver",
+        "category": "TinyGo",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "tinygo.drivers.openDocs",
+        "title": "Open Driver Documentation",
+        "category": "TinyGo",
+        "icon": "$(book)"
+      },
+      {
+        "command": "tinygo.drivers.showExample",
+        "title": "Show Driver Example",
+        "category": "TinyGo",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "tinygo.newProject",
+        "title": "New Project",
+        "category": "TinyGo",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "tinygo.initProject",
+        "title": "Initialize TinyGo Project",
+        "category": "TinyGo",
+        "icon": "$(file-add)"
+      },
+      {
+        "command": "tinygo.showTargetInfo",
+        "title": "Show Target Info",
+        "category": "TinyGo",
+        "icon": "$(info)"
+      },
+      {
+        "command": "tinygo.openSettings",
+        "title": "Open Settings",
+        "category": "TinyGo",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "tinygo.showSize",
+        "title": "Show Binary Size",
+        "category": "TinyGo",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "tinygo.generateMakefile",
+        "title": "Generate Makefile",
+        "category": "TinyGo",
+        "icon": "$(file)"
+      },
+      {
+        "command": "tinygo.downloadSDK",
+        "title": "Download TinyGo SDK",
+        "category": "TinyGo",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "tinygo.run",
+        "title": "Run",
+        "category": "TinyGo",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tinygo.showHeap",
+        "title": "Analyze Heap Allocations",
+        "category": "TinyGo",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "tinygo.showInfo",
+        "title": "Show Target Info",
+        "category": "TinyGo",
+        "icon": "$(info)"
+      },
+      {
+        "command": "tinygo.createProject",
+        "title": "Create New Project",
+        "category": "TinyGo",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "tinygo.updateProject",
+        "title": "Update Project",
+        "category": "TinyGo",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "tinygo.closeProject",
+        "title": "Close Project",
+        "category": "TinyGo",
+        "icon": "$(close)"
+      },
+      {
+        "command": "tinygo.configureIntelliSense",
+        "title": "Configure IntelliSense",
+        "category": "TinyGo",
+        "icon": "$(lightbulb)"
+      },
+      {
+        "command": "tinygo.cancelBuild",
+        "title": "Cancel Build",
+        "category": "TinyGo",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tinygo.examples.refresh",
+        "title": "Refresh Examples",
+        "category": "TinyGo",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tinygo.examples.open",
+        "title": "Open Example",
+        "category": "TinyGo",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "tinygo.examples.copyToWorkspace",
+        "title": "Copy to Workspace",
+        "category": "TinyGo",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "tinygo.examples.showInfo",
+        "title": "Show Example Info",
+        "category": "TinyGo",
+        "icon": "$(info)"
+      },
+      {
+        "command": "tinygo.examples.filter",
+        "title": "Filter Examples",
+        "category": "TinyGo",
+        "icon": "$(filter)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tinygo-explorer",
+          "title": "TinyGo",
+          "icon": "resources/icons/tinygo-activity-v2.svg"
+        }
+      ]
+    },
+    "views": {
+      "tinygo-explorer": [
+        {
+          "id": "tinygo-sdks",
+          "name": "SDK Versions",
+          "contextualTitle": "TinyGo SDKs"
+        },
+        {
+          "id": "tinygo-boards",
+          "name": "Boards",
+          "contextualTitle": "TinyGo Boards"
+        },
+        {
+          "id": "tinygo-drivers",
+          "name": "Drivers",
+          "contextualTitle": "TinyGo Drivers"
+        },
+        {
+          "id": "tinygo-project",
+          "name": "Project",
+          "contextualTitle": "TinyGo Project"
+        },
+        {
+          "id": "tinygo-examples",
+          "name": "Examples",
+          "contextualTitle": "TinyGo Examples"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "tinygo-sdks",
+        "contents": "No TinyGo SDK found.\n[Add SDK Path](command:tinygo.addSDKPath)\n[Download TinyGo](command:tinygo.downloadSDK)"
+      },
+      {
+        "view": "tinygo-boards",
+        "contents": "Select a TinyGo SDK to see available boards.\n[Select SDK](command:tinygo.selectSDK)"
+      },
+      {
+        "view": "tinygo-examples",
+        "contents": "Select a TinyGo SDK to see available examples.\n[Select SDK](command:tinygo.selectSDK)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tinygo.refreshSDKs",
+          "when": "view == tinygo-sdks",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.addSDKPath",
+          "when": "view == tinygo-sdks",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.boards.refresh",
+          "when": "view == tinygo-boards",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.boards.filter",
+          "when": "view == tinygo-boards",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.drivers.refresh",
+          "when": "view == tinygo-drivers",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.examples.refresh",
+          "when": "view == tinygo-examples",
+          "group": "navigation"
+        },
+        {
+          "command": "tinygo.examples.filter",
+          "when": "view == tinygo-examples",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tinygo.selectTarget",
+          "when": "view == tinygo-boards && viewItem == board",
+          "group": "inline"
+        },
+        {
+          "command": "tinygo.showBoardInfo",
+          "when": "view == tinygo-boards && viewItem == board",
+          "group": "1_info"
+        },
+        {
+          "command": "tinygo.openBoardDocs",
+          "when": "view == tinygo-boards && viewItem == board",
+          "group": "1_info"
+        },
+        {
+          "command": "tinygo.drivers.install",
+          "when": "view == tinygo-drivers && viewItem == driver",
+          "group": "inline"
+        },
+        {
+          "command": "tinygo.drivers.openDocs",
+          "when": "view == tinygo-drivers && viewItem == driver",
+          "group": "1_info"
+        },
+        {
+          "command": "tinygo.drivers.showExample",
+          "when": "view == tinygo-drivers && viewItem == driver",
+          "group": "1_info"
+        },
+        {
+          "command": "tinygo.examples.copyToWorkspace",
+          "when": "view == tinygo-examples && viewItem == example",
+          "group": "inline"
+        },
+        {
+          "command": "tinygo.examples.open",
+          "when": "view == tinygo-examples && viewItem == example",
+          "group": "1_actions"
+        },
+        {
+          "command": "tinygo.examples.showInfo",
+          "when": "view == tinygo-examples && viewItem == example",
+          "group": "2_info"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tinygo.selectTarget",
+          "when": "tinygo.hasSDK"
+        },
+        {
+          "command": "tinygo.build",
+          "when": "tinygo.hasTarget"
+        },
+        {
+          "command": "tinygo.flash",
+          "when": "tinygo.hasTarget"
+        },
+        {
+          "command": "tinygo.run",
+          "when": "tinygo.hasTarget"
+        },
+        {
+          "command": "tinygo.showHeap",
+          "when": "tinygo.hasTarget"
+        },
+        {
+          "command": "tinygo.showInfo",
+          "when": "tinygo.hasTarget"
+        },
+        {
+          "command": "tinygo.configureIntelliSense",
+          "when": "tinygo.hasSDK"
+        },
+        {
+          "command": "tinygo.cancelBuild",
+          "when": "tinygo.hasTarget"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "tinygo.build",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "tinygo.hasTarget && editorLangId == go"
+      },
+      {
+        "command": "tinygo.flash",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f",
+        "when": "tinygo.hasTarget && editorLangId == go"
+      },
+      {
+        "command": "tinygo.serialMonitor.start",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m",
+        "when": "tinygo.hasPort"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "tinygo",
+        "required": ["task"],
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": ["build", "flash", "clean", "test"],
+            "description": "The TinyGo task to run"
+          },
+          "target": {
+            "type": "string",
+            "description": "Target board/platform"
+          },
+          "file": {
+            "type": "string",
+            "description": "Main Go file to build"
+          },
+          "output": {
+            "type": "string",
+            "description": "Output file path"
+          },
+          "port": {
+            "type": "string",
+            "description": "Serial port for flashing"
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "tinygo",
+        "owner": "tinygo",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "go",
+        "path": "./snippets/tinygo.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "@types/serialport": "^8.0.5",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vscode/test-electron": "^2.3.8",
+    "eslint": "^8.54.0",
+    "typescript": "^5.3.2",
+    "vsce": "2.10.2"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "semver": "^7.5.4"
+  },
+  "extensionDependencies": [
+    "golang.go"
+  ],
+  "overrides": {
+    "undici": "5.28.4",
+    "cheerio": "1.0.0-rc.12"
+  }
+}
